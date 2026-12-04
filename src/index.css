@@ -1,0 +1,32 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html, body, #root {
+    height: 100%;
+    background-color: #F7F9F8;
+  }
+  body {
+    -webkit-font-smoothing: antialiased;
+    color: #1a1a1a;
+  }
+}
+
+@layer components {
+  .card {
+    @apply bg-white rounded-2xl border border-gray-100 shadow-sm p-4;
+  }
+  .btn-primary {
+    @apply w-full bg-econet text-white font-semibold py-4 rounded-2xl active:scale-95 transition-transform;
+  }
+  .btn-secondary {
+    @apply w-full bg-ecocash text-white font-semibold py-4 rounded-2xl active:scale-95 transition-transform;
+  }
+  .label {
+    @apply text-xs uppercase tracking-wide text-gray-500 font-medium;
+  }
+  .big-number {
+    @apply text-3xl font-bold text-gray-900;
+  }
+}
