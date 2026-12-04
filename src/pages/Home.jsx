@@ -7,31 +7,31 @@ import {
 } from "../lib/reports.js";
 import { DEMO_BOOK_TRANSACTIONS } from "../services/mockData.js";
 import PhotoUpload from "../components/PhotoUpload.jsx";
+import VoiceInput from "../components/VoiceInput.jsx";
 
-export default function Home({ ledger }) {
+export default function Home({ ledger, setTab }) {
   const { transactions, addTransactions, replaceTransactions, clear } = ledger;
   const [showPhotoModal, setShowPhotoModal] = useState(false);
+  const [showVoiceModal, setShowVoiceModal] = useState(false);
 
   const cash = getCashBalance(transactions);
   const profit = getTotalProfit(transactions);
   const owed = getTotalOwedToMe(transactions);
   const isEmpty = transactions.length === 0;
 
-  const handleScan = () => {
-    setShowPhotoModal(true);
-  };
-
-  const handleVoice = () => {
-    alert("Voice Input — coming in Stage 6");
-  };
-
-  const handleLoadDemo = () => {
-    replaceTransactions(DEMO_BOOK_TRANSACTIONS);
-  };
+  const handleScan = () => setShowPhotoModal(true);
+  const handleVoice = () => setShowVoiceModal(true);
+  const handleLoadDemo = () => replaceTransactions(DEMO_BOOK_TRANSACTIONS);
 
   const handlePhotoConfirm = (newTxns) => {
     addTransactions(newTxns);
     setShowPhotoModal(false);
+  };
+
+  const handleVoiceConfirm = (newTxns) => {
+    addTransactions(newTxns);
+    setShowVoiceModal(false);
+    if (setTab) setTab("grow");
   };
 
   return (
@@ -88,6 +88,14 @@ export default function Home({ ledger }) {
         <PhotoUpload
           onClose={() => setShowPhotoModal(false)}
           onConfirm={handlePhotoConfirm}
+        />
+      )}
+
+      {showVoiceModal && (
+        <VoiceInput
+          onClose={() => setShowVoiceModal(false)}
+          onConfirm={handleVoiceConfirm}
+          existingTransactions={transactions}
         />
       )}
     </div>
