@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Camera, Mic } from "lucide-react";
 import {
   getCashBalance,
@@ -5,16 +6,19 @@ import {
   getTotalOwedToMe,
 } from "../lib/reports.js";
 import { DEMO_BOOK_TRANSACTIONS } from "../services/mockData.js";
+import PhotoUpload from "../components/PhotoUpload.jsx";
 
 export default function Home({ ledger }) {
-  const { transactions, replaceTransactions, clear } = ledger;
+  const { transactions, addTransactions, replaceTransactions, clear } = ledger;
+  const [showPhotoModal, setShowPhotoModal] = useState(false);
+
   const cash = getCashBalance(transactions);
   const profit = getTotalProfit(transactions);
   const owed = getTotalOwedToMe(transactions);
   const isEmpty = transactions.length === 0;
 
   const handleScan = () => {
-    alert("Photo Upload — coming in Stage 5");
+    setShowPhotoModal(true);
   };
 
   const handleVoice = () => {
@@ -23,6 +27,11 @@ export default function Home({ ledger }) {
 
   const handleLoadDemo = () => {
     replaceTransactions(DEMO_BOOK_TRANSACTIONS);
+  };
+
+  const handlePhotoConfirm = (newTxns) => {
+    addTransactions(newTxns);
+    setShowPhotoModal(false);
   };
 
   return (
@@ -74,6 +83,13 @@ export default function Home({ ledger }) {
           </button>
         )}
       </div>
+
+      {showPhotoModal && (
+        <PhotoUpload
+          onClose={() => setShowPhotoModal(false)}
+          onConfirm={handlePhotoConfirm}
+        />
+      )}
     </div>
   );
 }
