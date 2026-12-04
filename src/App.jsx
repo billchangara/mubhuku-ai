@@ -1,10 +1,19 @@
+import { useState } from "react";
+import Layout from "./components/Layout.jsx";
+import Home from "./pages/Home.jsx";
+import Books from "./pages/Books.jsx";
+import Grow from "./pages/Grow.jsx";
+import { useLedger } from "./hooks/useLedger.js";
+
 export default function App() {
+  const [tab, setTab] = useState("home");
+  const ledger = useLedger();
+
   return (
-    <div className="min-h-screen bg-surface flex items-center justify-center p-4">
-      <div className="card max-w-md w-full text-center">
-        <h1 className="text-3xl font-bold text-econet">Mubhuku AI</h1>
-        <p className="text-gray-500 mt-2">Stage 1 scaffold OK. Tailwind OK. Ready for Stage 2.</p>
-      </div>
-    </div>
+    <Layout tab={tab} setTab={setTab}>
+      {tab === "home" && <Home ledger={ledger} setTab={setTab} />}
+      {tab === "books" && <Books ledger={ledger} />}
+      {tab === "grow" && <Grow ledger={ledger} />}
+    </Layout>
   );
 }
