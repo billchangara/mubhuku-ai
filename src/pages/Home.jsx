@@ -66,7 +66,7 @@ export default function Home({ ledger, setTab }) {
         <Mic size={22} /> Speak a Sale
       </button>
 
-      <div className="text-center pt-2">
+      <div className="text-center pt-2 lg:hidden">
         {isEmpty ? (
           <button
             onClick={handleLoadDemo}
