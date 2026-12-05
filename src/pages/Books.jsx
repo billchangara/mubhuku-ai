@@ -7,6 +7,61 @@ import {
 } from "../lib/reports.js";
 import { buildTrialBalance } from "../lib/accounting.js";
 
+const AVATAR_TINTS = [
+  "bg-teal-light text-teal-dark",
+  "bg-sky-light text-sky",
+  "bg-coral-light text-coral",
+  "bg-mint-light text-mint-dark",
+  "bg-ecocash-light text-ecocash",
+  "bg-rose-light text-rose",
+];
+
+function avatarTint(name) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) | 0;
+  return AVATAR_TINTS[Math.abs(h) % AVATAR_TINTS.length];
+}
+
+function Avatar({ name }) {
+  const initial = (name || "?").trim().charAt(0).toUpperCase();
+  return (
+    <div
+      className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0 ${avatarTint(
+        name || "?",
+      )}`}
+    >
+      {initial}
+    </div>
+  );
+}
+
+function formatMoney(value) {
+  const v = Number(value) || 0;
+  const sign = v < 0 ? "-" : "";
+  return `${sign}$${Math.abs(v).toFixed(2)}`;
+}
+
+function PLRow({ label, value, tone }) {
+  const toneClass =
+    tone === "positive"
+      ? "text-mint-dark"
+      : tone === "negative"
+        ? "text-rose"
+        : tone === "total"
+          ? "text-econet font-bold text-lg"
+          : "text-gray-900";
+  return (
+    <div className="flex justify-between items-baseline">
+      <span className={tone === "total" ? "font-semibold" : "text-gray-600"}>
+        {label}
+      </span>
+      <span className={`font-mono tabular-nums ${toneClass}`}>
+        {formatMoney(value)}
+      </span>
+    </div>
+  );
+}
+
 export default function Books({ ledger }) {
   const [tab, setTab] = useState("pl");
   const { transactions } = ledger;
@@ -14,7 +69,7 @@ export default function Books({ ledger }) {
   if (transactions.length === 0) {
     return (
       <div className="p-6 text-center">
-        <div className="card">
+        <div className="card max-w-md mx-auto shadow-card">
           <div className="text-lg font-semibold text-econet mb-2">Books</div>
           <div className="text-sm text-gray-500">
             No transactions yet. Scan a book page or speak a sale on Home.
@@ -39,16 +94,16 @@ export default function Books({ ledger }) {
   ];
 
   return (
-    <div className="p-4">
-      <div className="flex gap-1 mb-4 overflow-x-auto pb-1">
+    <div className="p-4 lg:p-0">
+      <div className="flex gap-1.5 mb-4 overflow-x-auto pb-1">
         {tabs.map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`px-3 py-1.5 text-xs rounded-full whitespace-nowrap font-medium transition-colors ${
+            className={`px-3.5 py-1.5 text-xs rounded-full whitespace-nowrap font-semibold transition-colors ${
               tab === t.id
-                ? "bg-econet text-white"
-                : "bg-white text-gray-600 border border-gray-200"
+                ? "bg-econet text-white shadow-card"
+                : "bg-white text-gray-600 border border-gray-200 hover:border-econet/40"
             }`}
           >
             {t.label}
@@ -58,24 +113,42 @@ export default function Books({ ledger }) {
 
       {tab === "pl" && (
         <div className="space-y-3">
-          <div className="card">
-            <div className="label">Profit & Loss (USD)</div>
-            <div className="mt-3 space-y-2 text-sm">
-              <Row label="Sales" value={`$${pl.usd.sales.toFixed(2)}`} />
-              <Row label="Purchases" value={`-$${pl.usd.purchases.toFixed(2)}`} />
-              <div className="border-t pt-2 mt-2">
-                <Row label="Profit" value={`$${pl.usd.profit.toFixed(2)}`} bold />
+          <div className="card shadow-card">
+            <div className="flex justify-between items-center mb-3">
+              <div className="label">Profit &amp; Loss</div>
+              <div className="text-[10px] font-bold bg-surface px-2 py-1 rounded-full tracking-wider text-gray-600">
+                USD
+              </div>
+            </div>
+            <div className="space-y-2">
+              <PLRow label="Sales" value={pl.usd.sales} tone="positive" />
+              <PLRow
+                label="Purchases"
+                value={-pl.usd.purchases}
+                tone="negative"
+              />
+              <div className="border-t border-gray-100 pt-2 mt-2">
+                <PLRow label="Profit" value={pl.usd.profit} tone="total" />
               </div>
             </div>
           </div>
           {(pl.zig.sales > 0 || pl.zig.purchases > 0) && (
-            <div className="card">
-              <div className="label">Profit & Loss (ZiG)</div>
-              <div className="mt-3 space-y-2 text-sm">
-                <Row label="Sales" value={`ZiG ${pl.zig.sales.toFixed(2)}`} />
-                <Row label="Purchases" value={`-ZiG ${pl.zig.purchases.toFixed(2)}`} />
-                <div className="border-t pt-2 mt-2">
-                  <Row label="Profit" value={`ZiG ${pl.zig.profit.toFixed(2)}`} bold />
+            <div className="card shadow-card">
+              <div className="flex justify-between items-center mb-3">
+                <div className="label">Profit &amp; Loss</div>
+                <div className="text-[10px] font-bold bg-surface px-2 py-1 rounded-full tracking-wider text-gray-600">
+                  ZiG
+                </div>
+              </div>
+              <div className="space-y-2">
+                <PLRow label="Sales" value={pl.zig.sales} tone="positive" />
+                <PLRow
+                  label="Purchases"
+                  value={-pl.zig.purchases}
+                  tone="negative"
+                />
+                <div className="border-t border-gray-100 pt-2 mt-2">
+                  <PLRow label="Profit" value={pl.zig.profit} tone="total" />
                 </div>
               </div>
             </div>
@@ -84,93 +157,123 @@ export default function Books({ ledger }) {
       )}
 
       {tab === "debtors" && (
-        <div className="space-y-2">
-          <div className="label mb-2">Who owes me</div>
-          {debtors.length === 0 && (
-            <div className="card text-center text-gray-500 text-sm py-6">
+        <div>
+          <div className="label mb-2 px-1">Who owes me</div>
+          {debtors.length === 0 ? (
+            <div className="card text-center text-gray-500 text-sm py-8">
               Everyone has paid. No debtors.
             </div>
-          )}
-          {debtors.map((d) => (
-            <div key={d.party} className="card flex justify-between items-center">
-              <div>
-                <div className="font-semibold text-gray-800">{d.party}</div>
-                <div className="text-xs text-gray-500">{d.currency}</div>
-              </div>
-              <div className="text-lg font-bold text-ecocash">
-                ${d.amount.toFixed(2)}
-              </div>
+          ) : (
+            <div className="grid gap-2 lg:grid-cols-2 lg:gap-3">
+              {debtors.map((d) => (
+                <div
+                  key={d.party}
+                  className="card shadow-card flex items-center gap-3 hover:shadow-card-hover transition-shadow"
+                >
+                  <Avatar name={d.party} />
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-gray-800 text-sm truncate">
+                      {d.party}
+                    </div>
+                    <div className="text-xs text-gray-500">{d.currency}</div>
+                  </div>
+                  <div className="text-lg font-bold text-ecocash tabular-nums">
+                    ${d.amount.toFixed(2)}
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
+          )}
         </div>
       )}
 
       {tab === "creditors" && (
-        <div className="space-y-2">
-          <div className="label mb-2">Who I owe</div>
-          {creditors.length === 0 && (
-            <div className="card text-center text-gray-500 text-sm py-6">
+        <div>
+          <div className="label mb-2 px-1">Who I owe</div>
+          {creditors.length === 0 ? (
+            <div className="card text-center text-gray-500 text-sm py-8">
               You owe no one. No creditors.
             </div>
-          )}
-          {creditors.map((c) => (
-            <div key={c.party} className="card flex justify-between items-center">
-              <div>
-                <div className="font-semibold text-gray-800">{c.party}</div>
-                <div className="text-xs text-gray-500">{c.currency}</div>
-              </div>
-              <div className="text-lg font-bold text-red-500">
-                ${c.amount.toFixed(2)}
-              </div>
+          ) : (
+            <div className="grid gap-2 lg:grid-cols-2 lg:gap-3">
+              {creditors.map((c) => (
+                <div
+                  key={c.party}
+                  className="card shadow-card flex items-center gap-3 hover:shadow-card-hover transition-shadow"
+                >
+                  <Avatar name={c.party} />
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold text-gray-800 text-sm truncate">
+                      {c.party}
+                    </div>
+                    <div className="text-xs text-gray-500">{c.currency}</div>
+                  </div>
+                  <div className="text-lg font-bold text-rose tabular-nums">
+                    ${c.amount.toFixed(2)}
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
+          )}
         </div>
       )}
 
       {tab === "tb" && (
-        <div className="card">
-          <div className="label mb-2">Trial Balance</div>
-          <div className="space-y-1 text-sm">
+        <div className="card shadow-card">
+          <div className="label mb-3">Trial Balance</div>
+          <div className="space-y-1.5 text-sm">
             {tb.rows.map((r) => (
               <div
                 key={r.account}
-                className="flex justify-between py-1.5 border-b border-gray-100 last:border-0"
+                className="flex justify-between items-center py-1.5 border-b border-gray-100 last:border-0"
               >
-                <span className="text-gray-700">{r.account}</span>
-                <span className={`font-mono ${r.balance >= 0 ? "text-gray-900" : "text-red-500"}`}>
+                <span className="text-gray-700 truncate pr-3">{r.account}</span>
+                <span
+                  className={`font-mono font-semibold tabular-nums ${
+                    r.balance >= 0 ? "text-gray-900" : "text-rose"
+                  }`}
+                >
                   {r.balance.toFixed(2)}
                 </span>
               </div>
             ))}
           </div>
-          <div className={`mt-3 text-xs font-medium ${tb.balanced ? "text-green-600" : "text-red-600"}`}>
+          <div
+            className={`mt-3 text-xs font-semibold flex items-center gap-1.5 ${
+              tb.balanced ? "text-mint-dark" : "text-rose"
+            }`}
+          >
             {tb.balanced ? "✓ Balanced" : "✗ NOT BALANCED — check entries"}
           </div>
         </div>
       )}
 
       {tab === "bs" && (
-        <div className="card">
-          <div className="label mb-2">Balance Sheet</div>
-          <div className="space-y-2 text-sm">
-            <Row label="Cash" value={`$${bs.cash.toFixed(2)}`} />
-            <Row label="Debtors (owed to me)" value={`$${bs.debtors.toFixed(2)}`} />
-            <Row label="Creditors (I owe)" value={`-$${bs.creditors.toFixed(2)}`} />
-            <div className="border-t pt-2 mt-2">
-              <Row label="Equity" value={`$${bs.equity.toFixed(2)}`} bold />
+        <div className="card shadow-card">
+          <div className="flex justify-between items-center mb-3">
+            <div className="label">Balance Sheet</div>
+            <div className="text-[10px] font-bold bg-surface px-2 py-1 rounded-full tracking-wider text-gray-600">
+              USD
+            </div>
+          </div>
+          <div className="space-y-2">
+            <PLRow label="Cash" value={bs.cash} tone="positive" />
+            <PLRow
+              label="Debtors (owed to me)"
+              value={bs.debtors}
+              tone="positive"
+            />
+            <PLRow
+              label="Creditors (I owe)"
+              value={-bs.creditors}
+              tone="negative"
+            />
+            <div className="border-t border-gray-100 pt-2 mt-2">
+              <PLRow label="Equity" value={bs.equity} tone="total" />
             </div>
           </div>
         </div>
       )}
-    </div>
-  );
-}
-
-function Row({ label, value, bold }) {
-  return (
-    <div className={`flex justify-between ${bold ? "font-bold" : ""}`}>
-      <span className={bold ? "" : "text-gray-600"}>{label}</span>
-      <span>{value}</span>
     </div>
   );
 }
