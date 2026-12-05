@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Share2 } from "lucide-react";
 import {
   getProfitAndLoss,
   getDebtors,
@@ -6,6 +7,7 @@ import {
   getBalanceSheet,
 } from "../lib/reports.js";
 import { buildTrialBalance, buildJournal } from "../lib/accounting.js";
+import Statement from "../components/Statement.jsx";
 
 const AVATAR_TINTS = [
   "bg-teal-light text-teal-dark",
@@ -64,6 +66,7 @@ function PLRow({ label, value, tone }) {
 
 export default function Books({ ledger }) {
   const [tab, setTab] = useState("pl");
+  const [showStatement, setShowStatement] = useState(false);
   const { transactions } = ledger;
 
   if (transactions.length === 0) {
@@ -111,6 +114,15 @@ export default function Books({ ledger }) {
 
   return (
     <div className="p-4 lg:p-0">
+      <div className="flex justify-between items-center mb-3 px-1">
+        <h2 className="text-lg font-bold text-econet">Books</h2>
+        <button
+          onClick={() => setShowStatement(true)}
+          className="text-xs bg-econet text-white px-3 py-2 rounded-full font-semibold flex items-center gap-1.5 active:scale-95 transition-transform"
+        >
+          <Share2 size={14} /> Statement
+        </button>
+      </div>
       <div className="flex gap-1.5 mb-4 overflow-x-auto pb-1">
         {tabs.map((t) => (
           <button
@@ -335,6 +347,13 @@ export default function Books({ ledger }) {
             Every transaction is posted as a balanced double-entry. Debits must equal credits.
           </div>
         </div>
+      )}
+
+      {showStatement && (
+        <Statement
+          transactions={transactions}
+          onClose={() => setShowStatement(false)}
+        />
       )}
     </div>
   );
