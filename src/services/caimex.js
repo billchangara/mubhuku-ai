@@ -1,21 +1,13 @@
-// CAIMEX service — Cassava AI Multi-Model Exchange (OpenAI-compatible API).
-// If VITE_CAIMEX_API_KEY is set, calls the real endpoint.
-// If not set (or if the real call fails for any reason), returns the demo
-// mock so the stage demo never fails.
-
 import {
   DEMO_BOOK_TRANSACTIONS,
   DEMO_VOICE_TRANSACTIONS,
   DEMO_ADVICE,
 } from "./mockData.js";
 
-// Safe env access — works in Vite (import.meta.env is populated) and in
-// plain Node (import.meta.env is undefined, so we fall back to mock mode).
 const env = (typeof import.meta !== "undefined" && import.meta.env) || {};
 
 const API_KEY = env.VITE_CAIMEX_API_KEY;
-const BASE_URL = env.VITE_CAIMEX_BASE_URL || "https://incmanagement.econet.co.zw:9050";
-const MODEL = env.VITE_CAIMEX_MODEL || "gpt-4o";
+const MODEL = env.VITE_CAIMEX_MODEL || "caimex/auto";
 
 const hasKey = Boolean(API_KEY && String(API_KEY).trim().length > 0);
 
@@ -23,7 +15,23 @@ function log(mode, msg) {
   console.log(`[CAIMEX ${mode.toUpperCase()}] ${msg}`);
 }
 
+// In dev, Vite proxies /caimex-api/* to https://api.caimex.ai/*
+// In prod, /api/caimex-proxy is a Vercel serverless function that forwards
+// the request server-side (which bypasses CORS entirely).
+function getCAIMEXEndpoint() {
+  if (
+    typeof import.meta !== "undefined" &&
+    import.meta.env &&
+    import.meta.env.DEV
+  ) {
+    return "/caimex-api/v1/chat/completions";
+  }
+  return "/api/caimex-proxy";
+}
+
 async function callCAIMEX(messages, { jsonMode = false } = {}) {
+  const endpoint = getCAIMEXEndpoint();
+
   const body = {
     model: MODEL,
     messages,
@@ -31,7 +39,7 @@ async function callCAIMEX(messages, { jsonMode = false } = {}) {
   };
   if (jsonMode) body.response_format = { type: "json_object" };
 
-  const res = await fetch(`${BASE_URL}/v1/chat/completions`, {
+  const res = await fetch(endpoint, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -91,7 +99,7 @@ Rules:
           ],
         },
       ],
-      { jsonMode: true }
+      { jsonMode: true },
     );
     const parsed = JSON.parse(raw);
     log("live", `extracted ${parsed.transactions?.length ?? 0} transactions`);
@@ -127,9 +135,14 @@ Today is ${new Date().toISOString().slice(0, 10)}.
 If currency not stated, use USD. If paid/credit not stated, use "paid".`;
 
   try {
-    const raw = await callCAIMEX([{ role: "user", content: prompt }], { jsonMode: true });
+    const raw = await callCAIMEX([{ role: "user", content: prompt }], {
+      jsonMode: true,
+    });
     const parsed = JSON.parse(raw);
-    log("live", `voice extraction: ${parsed.transactions?.length ?? 0} transactions`);
+    log(
+      "live",
+      `voice extraction: ${parsed.transactions?.length ?? 0} transactions`,
+    );
     return parsed;
   } catch (err) {
     log("fallback", `Voice live call failed (${err.message}) — returning mock`);
@@ -157,12 +170,17 @@ ${JSON.stringify(transactions, null, 2)}
 Format: a JSON object with a single "insights" array of 3 strings. No markdown.`;
 
   try {
-    const raw = await callCAIMEX([{ role: "user", content: prompt }], { jsonMode: true });
+    const raw = await callCAIMEX([{ role: "user", content: prompt }], {
+      jsonMode: true,
+    });
     const parsed = JSON.parse(raw);
     log("live", `advice: ${parsed.insights?.length ?? 0} insights`);
     return parsed;
   } catch (err) {
-    log("fallback", `Advice live call failed (${err.message}) — returning mock`);
+    log(
+      "fallback",
+      `Advice live call failed (${err.message}) — returning mock`,
+    );
     return { insights: DEMO_ADVICE };
   }
 }

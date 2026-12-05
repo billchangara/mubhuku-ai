@@ -1,0 +1,17 @@
+# Mubhuku AI — Cline Rules
+
+## File Editing Rules
+
+- NEVER write code files via PowerShell shell commands (Set-Content, echo >, Out-File, etc.). Shell escaping breaks on JSX/TSX.
+- Use `write_to_file` for creating new files or full replacements.
+- If a file exceeds ~150 lines or ~5000 chars, do NOT try to write it in one call. Use this workflow:
+  1. `write_to_file` creates a skeleton: imports + function signature + closing brace.
+  2. Use multiple `replace_in_file` calls (one per logical section: header, body, helpers) to add the rest.
+- ALWAYS `read_file` before `replace_in_file` so you match exact whitespace.
+- If `replace_in_file` fails twice, STOP and report. Do NOT fall back to PowerShell.
+
+## Project Rules
+
+- Do NOT modify src/lib/, src/services/, or src/hooks/ without explicit human instruction. These are verified in earlier stages.
+- Do NOT run git repair commands (fsck, reset, checkout HEAD) without human approval.
+- Do NOT run echo chains, "comprehensive summary" commands, or git log dumps to explain status. Report succinctly.
