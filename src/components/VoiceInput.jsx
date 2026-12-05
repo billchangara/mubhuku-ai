@@ -63,7 +63,7 @@ export default function VoiceInput({ onClose, onConfirm, existingTransactions })
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center">
-      <div className="bg-white w-full max-w-md rounded-t-3xl p-5 max-h-[90vh] overflow-y-auto">
+      <div className="bg-white w-full max-w-md rounded-t-3xl p-5 max-h-[90vh] overflow-y-auto animate-scale-in">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-lg font-bold text-econet">Speak a Sale</h2>
           <button onClick={onClose} className="p-1 -mr-1">

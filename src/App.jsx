@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import Layout from "./components/Layout.jsx";
 import Home from "./pages/Home.jsx";
 import Books from "./pages/Books.jsx";
@@ -19,11 +20,19 @@ export default function App() {
       onLoadDemo={() => ledger.replaceTransactions(DEMO_BOOK_TRANSACTIONS)}
       onReset={ledger.clear}
     >
-      <div key={tab}>
-        {tab === "home" && <Home ledger={ledger} setTab={setTab} />}
-        {tab === "books" && <Books ledger={ledger} />}
-        {tab === "grow" && <Grow ledger={ledger} />}
-      </div>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={tab}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.18, ease: "easeOut" }}
+        >
+          {tab === "home" && <Home ledger={ledger} setTab={setTab} />}
+          {tab === "books" && <Books ledger={ledger} />}
+          {tab === "grow" && <Grow ledger={ledger} />}
+        </motion.div>
+      </AnimatePresence>
     </Layout>
   );
 }

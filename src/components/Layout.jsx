@@ -1,4 +1,5 @@
 import { Home as HomeIcon, BookOpen, TrendingUp, Camera } from "lucide-react";
+import { motion } from "motion/react";
 
 const tabs = [
   { id: "home", label: "Home", Icon: HomeIcon },
