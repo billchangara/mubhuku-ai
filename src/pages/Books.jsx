@@ -5,7 +5,7 @@ import {
   getCreditors,
   getBalanceSheet,
 } from "../lib/reports.js";
-import { buildTrialBalance } from "../lib/accounting.js";
+import { buildTrialBalance, buildJournal } from "../lib/accounting.js";
 
 const AVATAR_TINTS = [
   "bg-teal-light text-teal-dark",
@@ -85,12 +85,28 @@ export default function Books({ ledger }) {
   const bs = getBalanceSheet(transactions);
   const tb = buildTrialBalance(transactions);
 
+  const journal = buildJournal(transactions);
+  const ledgerRows = [];
+  journal.forEach((je, idx) => {
+    je.entries.forEach((e, eIdx) => {
+      ledgerRows.push({
+        key: `${idx}-${eIdx}`,
+        date: je.date || "—",
+        description: je.description || "—",
+        account: e.account,
+        debit: e.debit,
+        credit: e.credit,
+      });
+    });
+  });
+
   const tabs = [
     { id: "pl", label: "P&L" },
     { id: "debtors", label: "Debtors" },
     { id: "creditors", label: "Creditors" },
     { id: "tb", label: "Trial" },
     { id: "bs", label: "Balance" },
+    { id: "ledger", label: "Ledger" },
   ];
 
   return (
@@ -271,6 +287,52 @@ export default function Books({ ledger }) {
             <div className="border-t border-gray-100 pt-2 mt-2">
               <PLRow label="Equity" value={bs.equity} tone="total" />
             </div>
+          </div>
+        </div>
+      )}
+
+      {tab === "ledger" && (
+        <div className="card shadow-card">
+          <div className="flex justify-between items-center mb-3">
+            <div className="label">General Ledger</div>
+            <div className="text-[10px] font-bold bg-surface px-2 py-1 rounded-full tracking-wider text-gray-600">
+              {ledgerRows.length} ENTRIES
+            </div>
+          </div>
+          <div className="overflow-x-auto -mx-1">
+            <table className="w-full text-xs min-w-[500px]">
+              <thead>
+                <tr className="text-left text-gray-500 border-b border-gray-100">
+                  <th className="py-2 px-1 font-semibold">Date</th>
+                  <th className="py-2 px-1 font-semibold">Description</th>
+                  <th className="py-2 px-1 font-semibold">Account</th>
+                  <th className="py-2 px-1 font-semibold text-right">Debit</th>
+                  <th className="py-2 px-1 font-semibold text-right">Credit</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ledgerRows.map((r) => (
+                  <tr key={r.key} className="border-b border-gray-50 last:border-0">
+                    <td className="py-2 px-1 text-gray-500 whitespace-nowrap">
+                      {r.date}
+                    </td>
+                    <td className="py-2 px-1 text-gray-700 truncate max-w-[120px]">
+                      {r.description}
+                    </td>
+                    <td className="py-2 px-1 text-gray-700">{r.account}</td>
+                    <td className="py-2 px-1 text-right font-mono tabular-nums text-mint-dark">
+                      {r.debit > 0 ? r.debit.toFixed(2) : ""}
+                    </td>
+                    <td className="py-2 px-1 text-right font-mono tabular-nums text-rose">
+                      {r.credit > 0 ? r.credit.toFixed(2) : ""}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="text-xs text-gray-400 mt-3">
+            Every transaction is posted as a balanced double-entry. Debits must equal credits.
           </div>
         </div>
       )}

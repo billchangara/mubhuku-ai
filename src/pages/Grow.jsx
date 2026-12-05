@@ -11,9 +11,9 @@ import {
 import { getFinancialAdvice } from "../services/caimex.js";
 import { getDebtors } from "../lib/reports.js";
 import { useSpeech } from "../hooks/useSpeech.js";
-import { DEMO_LOAN } from "../services/mockData.js";
+import { calculateLoan } from "../lib/loan.js";
 
-const LOAN_KEY = "mubhuku_loan_status_v1";
+const LOAN_KEY = "mubhuku_loan_state_v2";
 
 const GROWTH_ADVICE = [
   "Your profit is growing steadily. Consider opening a second tuckshop or hiring a helper for busy days.",
@@ -55,9 +55,10 @@ export default function Grow({ ledger }) {
   const [advice, setAdvice] = useState([]);
   const [loading, setLoading] = useState(true);
   const [reminded, setReminded] = useState({});
-  const [loanStatus, setLoanStatus] = useState(() => {
+  const [loanState, setLoanState] = useState(() => {
     try {
-      return localStorage.getItem(LOAN_KEY);
+      const raw = localStorage.getItem(LOAN_KEY);
+      return raw ? JSON.parse(raw) : null;
     } catch {
       return null;
     }
@@ -67,8 +68,8 @@ export default function Grow({ ledger }) {
     if (transactions.length === 0) {
       setLoading(false);
       setAdvice([]);
-      if (loanStatus !== null) {
-        setLoanStatus(null);
+      if (loanState !== null) {
+        setLoanState(null);
         try {
           localStorage.removeItem(LOAN_KEY);
         } catch {}
@@ -83,14 +84,16 @@ export default function Grow({ ledger }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [transactions.length]);
 
-  const handleLoanDecision = (decision) => {
-    setLoanStatus(decision);
+  const handleLoanDecision = (decision, amount) => {
+    const next = { status: decision, amount };
+    setLoanState(next);
     try {
-      localStorage.setItem(LOAN_KEY, decision);
+      localStorage.setItem(LOAN_KEY, JSON.stringify(next));
     } catch {}
   };
 
   const debtors = getDebtors(transactions);
+  const loan = calculateLoan(transactions);
   const hasData = transactions.length > 0;
 
   if (!hasData) {
@@ -216,7 +219,7 @@ export default function Grow({ ledger }) {
           <div className="label">Relief Loan Offer</div>
         </div>
 
-        {DEMO_LOAN.eligible && loanStatus === null && (
+        {loan.eligible && loanState === null && (
           <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-ecocash via-ecocash to-[#003d82] text-white p-5 shadow-card">
             <div className="absolute -top-8 -right-8 w-32 h-32 rounded-full bg-white/[0.08]" />
             <div className="absolute -bottom-10 -left-4 w-40 h-40 rounded-full bg-white/[0.05]" />
@@ -225,20 +228,18 @@ export default function Grow({ ledger }) {
                 AVAILABLE NOW
               </div>
               <div className="text-3xl font-extrabold mt-1 tabular-nums">
-                ${DEMO_LOAN.amount}.00
+                ${loan.amount}.00
               </div>
-              <div className="text-sm text-white/90 mt-2">
-                {DEMO_LOAN.reason}
-              </div>
+              <div className="text-sm text-white/90 mt-2">{loan.reason}</div>
               <div className="flex gap-2 mt-4">
                 <button
-                  onClick={() => handleLoanDecision("accepted")}
+                  onClick={() => handleLoanDecision("accepted", loan.amount)}
                   className="flex-1 bg-white text-ecocash py-3 rounded-xl font-bold text-sm active:scale-95 transition-transform"
                 >
                   Accept
                 </button>
                 <button
-                  onClick={() => handleLoanDecision("declined")}
+                  onClick={() => handleLoanDecision("declined", loan.amount)}
                   className="flex-1 bg-white/15 text-white py-3 rounded-xl font-semibold text-sm active:scale-95 transition-transform"
                 >
                   Decline
@@ -248,10 +249,10 @@ export default function Grow({ ledger }) {
           </div>
         )}
 
-        {loanStatus === "accepted" && (
+        {loanState?.status === "accepted" && (
           <div className="card bg-mint-light border-mint text-mint-dark text-sm shadow-card">
             <div className="flex items-center gap-2 font-semibold">
-              <CheckCircle size={18} /> ${DEMO_LOAN.amount}.00 relief loan
+              <CheckCircle size={18} /> ${loanState.amount}.00 relief loan
               accepted via EcoCash (mock).
             </div>
             <div className="text-xs mt-1 opacity-80">
@@ -260,7 +261,7 @@ export default function Grow({ ledger }) {
           </div>
         )}
 
-        {loanStatus === "declined" && (
+        {loanState?.status === "declined" && (
           <div className="card text-sm text-gray-500 shadow-card">
             Loan declined. We will check again next week.
           </div>
