@@ -6,8 +6,10 @@ import {
   getFinancialAdvice,
 } from "../services/caimex.js";
 import { DEMO_VOICE_TRANSCRIPT } from "../services/mockData.js";
+import { T } from "../lib/i18n.js";
 
-export default function VoiceInput({ onClose, onConfirm, existingTransactions }) {
+export default function VoiceInput({ onClose, onConfirm, existingTransactions, lang }) {
+  const app = (T[lang] || T.en).app;
   const { listening, startListening, speak } = useSpeech();
   const [transcript, setTranscript] = useState("");
   const [loading, setLoading] = useState(false);
@@ -65,7 +67,7 @@ export default function VoiceInput({ onClose, onConfirm, existingTransactions })
     <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center">
       <div className="bg-white w-full max-w-md rounded-t-3xl p-5 max-h-[90vh] overflow-y-auto animate-scale-in">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-bold text-econet">Speak a Sale</h2>
+          <h2 className="text-lg font-bold text-econet">{app.speakTitle}</h2>
           <button onClick={onClose} className="p-1 -mr-1">
             <X size={24} />
           </button>
@@ -87,17 +89,17 @@ export default function VoiceInput({ onClose, onConfirm, existingTransactions })
               </button>
             </div>
             <div className="text-center text-sm font-medium text-gray-700 mt-2">
-              {listening ? "Listening… speak now" : "Tap mic and speak"}
+              {listening ? app.listening : app.tapMic}
             </div>
             <div className="text-center text-xs text-gray-400 mt-1 px-4">
-              Say something like: "Sold 5 loaves for $5 and bought flour for $12"
+              {app.voiceExample}
             </div>
             <div className="text-center mt-4">
               <button
                 onClick={handleUseDemo}
                 className="text-xs text-gray-400 underline underline-offset-2"
               >
-                or use demo sentence instead
+                {app.demoSentence}
               </button>
             </div>
           </>
@@ -105,7 +107,7 @@ export default function VoiceInput({ onClose, onConfirm, existingTransactions })
 
         {transcript && (
           <div className="border border-gray-100 rounded-xl px-3 py-2 mb-3">
-            <div className="label">Heard</div>
+            <div className="label">{app.heard}</div>
             <div className="text-sm text-gray-800 mt-1">"{transcript}"</div>
           </div>
         )}
@@ -113,13 +115,13 @@ export default function VoiceInput({ onClose, onConfirm, existingTransactions })
         {loading && (
           <div className="py-6 text-center">
             <div className="inline-block w-8 h-8 border-4 border-gray-200 border-t-econet rounded-full animate-spin mb-2" />
-            <div className="text-sm text-gray-500">Thinking…</div>
+            <div className="text-sm text-gray-500">{app.thinking}</div>
           </div>
         )}
         {extracted && extracted.length > 0 && (
           <div className="mb-3">
             <div className="text-sm font-semibold text-econet mb-2">
-              {extracted.length} ledger entr{extracted.length === 1 ? "y" : "ies"}
+              {extracted.length} {extracted.length === 1 ? app.ledgerEntry : app.ledgerEntries}
             </div>
             <div className="space-y-2">
               {extracted.map((t, i) => (
@@ -135,7 +137,7 @@ export default function VoiceInput({ onClose, onConfirm, existingTransactions })
               ))}
             </div>
             <div className="flex justify-between items-center py-2 border-t border-gray-100 mt-2">
-              <span className="text-sm font-medium text-gray-600">Total</span>
+              <span className="text-sm font-medium text-gray-600">{app.total}</span>
               <span className="text-base font-bold text-econet">${total.toFixed(2)}</span>
             </div>
           </div>
@@ -144,7 +146,7 @@ export default function VoiceInput({ onClose, onConfirm, existingTransactions })
         {advice && advice.length > 0 && (
           <div className="mb-3">
             <div className="flex justify-between items-center mb-2">
-              <div className="text-sm font-semibold text-econet">Advice</div>
+              <div className="text-sm font-semibold text-econet">{app.advice}</div>
               <button
                 onClick={() => speak(advice.join(". "))}
                 className="p-1 text-econet"
@@ -174,7 +176,7 @@ export default function VoiceInput({ onClose, onConfirm, existingTransactions })
 
         {extracted && extracted.length > 0 && (
           <button onClick={() => onConfirm(extracted)} className="btn-primary">
-            Add to Books
+            {app.addBooks}
           </button>
         )}
 
@@ -184,7 +186,7 @@ export default function VoiceInput({ onClose, onConfirm, existingTransactions })
               onClick={handleReset}
               className="text-xs text-gray-400 underline underline-offset-2"
             >
-              Try again
+              {app.tryAgain}
             </button>
           </div>
         )}

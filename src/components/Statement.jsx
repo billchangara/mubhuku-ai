@@ -6,8 +6,10 @@ import {
   getCashBalance,
   getDebtors,
 } from "../lib/reports.js";
+import { T } from "../lib/i18n.js";
 
-export default function Statement({ transactions, onClose }) {
+export default function Statement({ transactions, onClose, lang }) {
+  const app = (T[lang] || T.en).app;
   const statementRef = useRef(null);
   const [downloading, setDownloading] = useState(false);
   const [toast, setToast] = useState(null);
@@ -57,7 +59,7 @@ export default function Statement({ transactions, onClose }) {
     <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center lg:items-center">
       <div className="bg-white w-full max-w-md lg:max-w-lg rounded-t-3xl lg:rounded-3xl p-5 max-h-[92vh] overflow-y-auto animate-scale-in">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-lg font-bold text-econet">Financial Statement</h2>
+          <h2 className="text-lg font-bold text-econet">{app.financialStatement}</h2>
           <button onClick={onClose} className="p-1 -mr-1">
             <X size={24} />
           </button>
@@ -83,31 +85,31 @@ export default function Statement({ transactions, onClose }) {
           </div>
 
           <div className="text-xs text-gray-500 mt-4">
-            Statement date: {today}
+            {app.statementDate}: {today}
           </div>
 
           <div className="mt-4">
             <div className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
-              Summary
+              {app.summary}
             </div>
             <div className="space-y-1.5 text-sm">
-              <StatementRow label="Total Sales" value={`$${pl.usd.sales.toFixed(2)}`} />
-              <StatementRow label="Total Purchases" value={`-$${pl.usd.purchases.toFixed(2)}`} />
+              <StatementRow label={app.totalSales} value={`$${pl.usd.sales.toFixed(2)}`} />
+              <StatementRow label={app.totalPurchases} value={`-$${pl.usd.purchases.toFixed(2)}`} />
               <div className="border-t border-gray-100 pt-1.5 mt-1.5">
                 <StatementRow
-                  label="Net Profit"
+                  label={app.netProfit}
                   value={`$${pl.usd.profit.toFixed(2)}`}
                   bold
                 />
               </div>
-              <StatementRow label="Cash on Hand" value={`$${cash.usd.toFixed(2)}`} />
+              <StatementRow label={app.cashOnHand} value={`$${cash.usd.toFixed(2)}`} />
             </div>
           </div>
 
           {debtors.length > 0 && (
             <div className="mt-4">
               <div className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
-                Outstanding Debts
+                {app.outstandingDebts}
               </div>
               <div className="space-y-1 text-sm">
                 {debtors.map((d) => (
@@ -117,7 +119,7 @@ export default function Statement({ transactions, onClose }) {
                   </div>
                 ))}
                 <div className="flex justify-between font-bold pt-1.5 mt-1.5 border-t border-gray-100">
-                  <span>Total Owed</span>
+                  <span>{app.totalOwed}</span>
                   <span className="font-mono">
                     ${debtors.reduce((s, d) => s + d.amount, 0).toFixed(2)}
                   </span>
@@ -144,13 +146,13 @@ export default function Statement({ transactions, onClose }) {
             disabled={downloading}
             className="flex-1 bg-econet text-white py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 active:scale-95 transition-transform disabled:opacity-60"
           >
-            <Download size={16} /> {downloading ? "Generating…" : "Download"}
+            <Download size={16} /> {downloading ? app.generating : app.download}
           </button>
           <button
             onClick={handleWhatsApp}
             className="flex-1 bg-ecocash text-white py-3 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 active:scale-95 transition-transform"
           >
-            <Send size={16} /> WhatsApp
+            <Send size={16} /> {app.whatsapp}
           </button>
         </div>
       </div>

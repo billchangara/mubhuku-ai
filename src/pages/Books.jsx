@@ -8,6 +8,7 @@ import {
 } from "../lib/reports.js";
 import { buildTrialBalance, buildJournal } from "../lib/accounting.js";
 import Statement from "../components/Statement.jsx";
+import { T } from "../lib/i18n.js";
 
 const AVATAR_TINTS = [
   "bg-teal-light text-teal-dark",
@@ -64,7 +65,8 @@ function PLRow({ label, value, tone }) {
   );
 }
 
-export default function Books({ ledger }) {
+export default function Books({ ledger, lang }) {
+  const app = (T[lang] || T.en).app;
   const [tab, setTab] = useState("pl");
   const [showStatement, setShowStatement] = useState(false);
   const { transactions } = ledger;
@@ -73,9 +75,9 @@ export default function Books({ ledger }) {
     return (
       <div className="p-6 text-center">
         <div className="card max-w-md mx-auto shadow-card">
-          <div className="text-lg font-semibold text-econet mb-2">Books</div>
+          <div className="text-lg font-semibold text-econet mb-2">{app.books}</div>
           <div className="text-sm text-gray-500">
-            No transactions yet. Scan a book page or speak a sale on Home.
+            {app.noTransactions}
           </div>
         </div>
       </div>
@@ -105,22 +107,22 @@ export default function Books({ ledger }) {
 
   const tabs = [
     { id: "pl", label: "P&L" },
-    { id: "debtors", label: "Debtors" },
-    { id: "creditors", label: "Creditors" },
-    { id: "tb", label: "Trial" },
-    { id: "bs", label: "Balance" },
-    { id: "ledger", label: "Ledger" },
+    { id: "debtors", label: app.debtors },
+    { id: "creditors", label: app.creditors },
+    { id: "tb", label: app.trial },
+    { id: "bs", label: app.balance },
+    { id: "ledger", label: app.ledger },
   ];
 
   return (
     <div className="p-4 lg:p-0">
       <div className="flex justify-between items-center mb-3 px-1">
-        <h2 className="text-lg font-bold text-econet">Books</h2>
+        <h2 className="text-lg font-bold text-econet">{app.books}</h2>
         <button
           onClick={() => setShowStatement(true)}
           className="text-xs bg-econet text-white px-3 py-2 rounded-full font-semibold flex items-center gap-1.5 active:scale-95 transition-transform"
         >
-          <Share2 size={14} /> Statement
+          <Share2 size={14} /> {app.statement}
         </button>
       </div>
       <div className="flex gap-1.5 mb-4 overflow-x-auto pb-1">
@@ -143,40 +145,40 @@ export default function Books({ ledger }) {
         <div className="space-y-3">
           <div className="card shadow-card">
             <div className="flex justify-between items-center mb-3">
-              <div className="label">Profit &amp; Loss</div>
+              <div className="label">{app.pAndL}</div>
               <div className="text-[10px] font-bold bg-surface px-2 py-1 rounded-full tracking-wider text-gray-600">
                 USD
               </div>
             </div>
             <div className="space-y-2">
-              <PLRow label="Sales" value={pl.usd.sales} tone="positive" />
+              <PLRow label={app.sales} value={pl.usd.sales} tone="positive" />
               <PLRow
-                label="Purchases"
+                label={app.purchases}
                 value={-pl.usd.purchases}
                 tone="negative"
               />
               <div className="border-t border-gray-100 pt-2 mt-2">
-                <PLRow label="Profit" value={pl.usd.profit} tone="total" />
+                <PLRow label={app.profit} value={pl.usd.profit} tone="total" />
               </div>
             </div>
           </div>
           {(pl.zig.sales > 0 || pl.zig.purchases > 0) && (
             <div className="card shadow-card">
               <div className="flex justify-between items-center mb-3">
-                <div className="label">Profit &amp; Loss</div>
+                <div className="label">{app.pAndL}</div>
                 <div className="text-[10px] font-bold bg-surface px-2 py-1 rounded-full tracking-wider text-gray-600">
                   ZiG
                 </div>
               </div>
               <div className="space-y-2">
-                <PLRow label="Sales" value={pl.zig.sales} tone="positive" />
+                <PLRow label={app.sales} value={pl.zig.sales} tone="positive" />
                 <PLRow
-                  label="Purchases"
+                  label={app.purchases}
                   value={-pl.zig.purchases}
                   tone="negative"
                 />
                 <div className="border-t border-gray-100 pt-2 mt-2">
-                  <PLRow label="Profit" value={pl.zig.profit} tone="total" />
+                  <PLRow label={app.profit} value={pl.zig.profit} tone="total" />
                 </div>
               </div>
             </div>
@@ -186,10 +188,10 @@ export default function Books({ ledger }) {
 
       {tab === "debtors" && (
         <div>
-          <div className="label mb-2 px-1">Who owes me</div>
+          <div className="label mb-2 px-1">{app.whoOwesMe}</div>
           {debtors.length === 0 ? (
             <div className="card text-center text-gray-500 text-sm py-8">
-              Everyone has paid. No debtors.
+              {app.everyonePaid}
             </div>
           ) : (
             <div className="grid gap-2 lg:grid-cols-2 lg:gap-3">
@@ -217,10 +219,10 @@ export default function Books({ ledger }) {
 
       {tab === "creditors" && (
         <div>
-          <div className="label mb-2 px-1">Who I owe</div>
+          <div className="label mb-2 px-1">{app.whoIOwe}</div>
           {creditors.length === 0 ? (
             <div className="card text-center text-gray-500 text-sm py-8">
-              You owe no one. No creditors.
+              {app.oweNoOne}
             </div>
           ) : (
             <div className="grid gap-2 lg:grid-cols-2 lg:gap-3">
@@ -248,7 +250,7 @@ export default function Books({ ledger }) {
 
       {tab === "tb" && (
         <div className="card shadow-card">
-          <div className="label mb-3">Trial Balance</div>
+          <div className="label mb-3">{app.trialBalance}</div>
           <div className="space-y-1.5 text-sm">
             {tb.rows.map((r) => (
               <div
@@ -271,7 +273,7 @@ export default function Books({ ledger }) {
               tb.balanced ? "text-mint-dark" : "text-rose"
             }`}
           >
-            {tb.balanced ? "✓ Balanced" : "✗ NOT BALANCED — check entries"}
+            {tb.balanced ? app.balanced : app.notBalanced}
           </div>
         </div>
       )}
@@ -279,25 +281,25 @@ export default function Books({ ledger }) {
       {tab === "bs" && (
         <div className="card shadow-card">
           <div className="flex justify-between items-center mb-3">
-            <div className="label">Balance Sheet</div>
+            <div className="label">{app.balanceSheet}</div>
             <div className="text-[10px] font-bold bg-surface px-2 py-1 rounded-full tracking-wider text-gray-600">
               USD
             </div>
           </div>
           <div className="space-y-2">
-            <PLRow label="Cash" value={bs.cash} tone="positive" />
+            <PLRow label={app.cash} value={bs.cash} tone="positive" />
             <PLRow
-              label="Debtors (owed to me)"
+              label={app.debtorsOwed}
               value={bs.debtors}
               tone="positive"
             />
             <PLRow
-              label="Creditors (I owe)"
+              label={app.creditorsOwed}
               value={-bs.creditors}
               tone="negative"
             />
             <div className="border-t border-gray-100 pt-2 mt-2">
-              <PLRow label="Equity" value={bs.equity} tone="total" />
+              <PLRow label={app.equity} value={bs.equity} tone="total" />
             </div>
           </div>
         </div>
@@ -306,20 +308,20 @@ export default function Books({ ledger }) {
       {tab === "ledger" && (
         <div className="card shadow-card">
           <div className="flex justify-between items-center mb-3">
-            <div className="label">General Ledger</div>
+            <div className="label">{app.generalLedger}</div>
             <div className="text-[10px] font-bold bg-surface px-2 py-1 rounded-full tracking-wider text-gray-600">
-              {ledgerRows.length} ENTRIES
+              {ledgerRows.length} {app.entries}
             </div>
           </div>
           <div className="overflow-x-auto -mx-1">
             <table className="w-full text-xs min-w-[500px]">
               <thead>
                 <tr className="text-left text-gray-500 border-b border-gray-100">
-                  <th className="py-2 px-1 font-semibold">Date</th>
-                  <th className="py-2 px-1 font-semibold">Description</th>
-                  <th className="py-2 px-1 font-semibold">Account</th>
-                  <th className="py-2 px-1 font-semibold text-right">Debit</th>
-                  <th className="py-2 px-1 font-semibold text-right">Credit</th>
+                  <th className="py-2 px-1 font-semibold">{app.date}</th>
+                  <th className="py-2 px-1 font-semibold">{app.description}</th>
+                  <th className="py-2 px-1 font-semibold">{app.account}</th>
+                  <th className="py-2 px-1 font-semibold text-right">{app.debit}</th>
+                  <th className="py-2 px-1 font-semibold text-right">{app.credit}</th>
                 </tr>
               </thead>
               <tbody>
@@ -344,7 +346,7 @@ export default function Books({ ledger }) {
             </table>
           </div>
           <div className="text-xs text-gray-400 mt-3">
-            Every transaction is posted as a balanced double-entry. Debits must equal credits.
+            {app.ledgerNote}
           </div>
         </div>
       )}
@@ -353,6 +355,7 @@ export default function Books({ ledger }) {
         <Statement
           transactions={transactions}
           onClose={() => setShowStatement(false)}
+          lang={lang}
         />
       )}
     </div>

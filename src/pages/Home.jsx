@@ -9,8 +9,10 @@ import { DEMO_BOOK_TRANSACTIONS } from "../services/mockData.js";
 import PhotoUpload from "../components/PhotoUpload.jsx";
 import VoiceInput from "../components/VoiceInput.jsx";
 import { useCountUp } from "../hooks/useCountUp.js";
+import { T } from "../lib/i18n.js";
 
-export default function Home({ ledger, setTab }) {
+export default function Home({ ledger, setTab, lang }) {
+  const app = (T[lang] || T.en).app;
   const { transactions, addTransactions, replaceTransactions, clear } = ledger;
   const [showPhotoModal, setShowPhotoModal] = useState(false);
   const [showVoiceModal, setShowVoiceModal] = useState(false);
@@ -44,7 +46,7 @@ export default function Home({ ledger, setTab }) {
         <div className="absolute -bottom-16 -left-8 w-48 h-48 rounded-full bg-white/[0.04]" />
         <div className="relative">
           <div className="flex justify-between items-start">
-            <div className="label text-white/70">Cash Balance</div>
+            <div className="label text-white/70">{app.cashBalance}</div>
             <div className="text-[10px] font-bold bg-white/15 px-2.5 py-1 rounded-full tracking-wider">
               USD
             </div>
@@ -59,36 +61,36 @@ export default function Home({ ledger, setTab }) {
           )}
           {isEmpty && (
             <div className="text-xs text-white/60 mt-3">
-              No entries yet — scan your first page
+              {app.noEntries}
             </div>
           )}
         </div>
       </div>
 
       <div>
-        <div className="label mb-2 px-1">Quick Actions</div>
+        <div className="label mb-2 px-1">{app.quickActions}</div>
         <div className="grid grid-cols-4 gap-2 lg:gap-3">
           <ServiceIcon
             Icon={Camera}
-            label="Scan Book"
+            label={app.scanBook}
             tint="teal"
             onClick={handleScan}
           />
           <ServiceIcon
             Icon={Mic}
-            label="Speak Sale"
+            label={app.speakSale}
             tint="sky"
             onClick={handleVoice}
           />
           <ServiceIcon
             Icon={BookOpen}
-            label="Books"
+            label={app.books}
             tint="coral"
             onClick={() => goTo("books")}
           />
           <ServiceIcon
             Icon={TrendingUp}
-            label="Grow"
+            label={app.grow}
             tint="mint"
             onClick={() => goTo("grow")}
           />
@@ -97,7 +99,7 @@ export default function Home({ ledger, setTab }) {
 
       <div className="grid grid-cols-2 gap-3 lg:gap-4">
         <div className="card shadow-card animate-fade-up">
-          <div className="label">Total Profit</div>
+          <div className="label">{app.totalProfit}</div>
           <div className="text-2xl lg:text-3xl font-bold mt-1 text-mint-dark tabular-nums">
             ${profit.usd.profit.toFixed(2)}
           </div>
@@ -106,7 +108,7 @@ export default function Home({ ledger, setTab }) {
           className="card shadow-card animate-fade-up"
           style={{ animationDelay: "80ms", animationFillMode: "both" }}
         >
-          <div className="label">Owed To Me</div>
+          <div className="label">{app.owedToMe}</div>
           <div className="text-2xl lg:text-3xl font-bold mt-1 text-ecocash tabular-nums">
             ${owed.toFixed(2)}
           </div>
@@ -119,14 +121,14 @@ export default function Home({ ledger, setTab }) {
             onClick={handleLoadDemo}
             className="text-xs text-gray-400 underline underline-offset-2"
           >
-            Load demo data
+            {app.loadDemo}
           </button>
         ) : (
           <button
             onClick={clear}
             className="text-xs text-gray-400 underline underline-offset-2"
           >
-            Reset all data
+            {app.resetAll}
           </button>
         )}
       </div>
@@ -135,6 +137,7 @@ export default function Home({ ledger, setTab }) {
         <PhotoUpload
           onClose={() => setShowPhotoModal(false)}
           onConfirm={handlePhotoConfirm}
+          lang={lang}
         />
       )}
 
@@ -143,6 +146,7 @@ export default function Home({ ledger, setTab }) {
           onClose={() => setShowVoiceModal(false)}
           onConfirm={handleVoiceConfirm}
           existingTransactions={transactions}
+          lang={lang}
         />
       )}
     </div>

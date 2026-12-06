@@ -1,11 +1,6 @@
-import { Home as HomeIcon, BookOpen, TrendingUp, Camera } from "lucide-react";
+import { Home as HomeIcon, BookOpen, TrendingUp, Camera, Globe } from "lucide-react";
 import { motion } from "motion/react";
-
-const tabs = [
-  { id: "home", label: "Home", Icon: HomeIcon },
-  { id: "books", label: "Books", Icon: BookOpen },
-  { id: "grow", label: "Grow", Icon: TrendingUp },
-];
+import { T } from "../lib/i18n.js";
 
 export default function Layout({
   tab,
@@ -13,8 +8,16 @@ export default function Layout({
   isEmpty,
   onLoadDemo,
   onReset,
+  lang,
+  onChangeLanguage,
   children,
 }) {
+  const app = (T[lang] || T.en).app;
+  const tabs = [
+    { id: "home", label: app.home, Icon: HomeIcon },
+    { id: "books", label: app.books, Icon: BookOpen },
+    { id: "grow", label: app.grow, Icon: TrendingUp },
+  ];
   return (
     <div className="min-h-screen bg-surface">
       {/* ===== DESKTOP SIDEBAR (hidden on <1024px) ===== */}
@@ -24,11 +27,19 @@ export default function Layout({
           <div className="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center font-bold text-lg">
             M
           </div>
-          <div>
+          <div className="flex-1">
             <div className="text-sm font-semibold leading-tight">Mubhuku AI</div>
             <div className="text-xs opacity-70 leading-tight">
-              Your AI Accounting Clerk
+              {app.tagline}
             </div>
+            <button
+              onClick={onChangeLanguage}
+              className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/20"
+              aria-label={app.changeLanguage}
+              title={app.changeLanguage}
+            >
+              <Globe size={17} />
+            </button>
           </div>
         </div>
 
@@ -38,7 +49,7 @@ export default function Layout({
             onClick={() => setTab("home")}
             className="w-full bg-white text-econet font-semibold py-3 rounded-xl flex items-center justify-center gap-2 active:scale-95 transition-transform"
           >
-            <Camera size={18} /> Scan Book
+            <Camera size={18} /> {app.scanBook}
           </button>
         </div>
 
@@ -68,21 +79,21 @@ export default function Layout({
         {/* Demo controls footer */}
         <div className="px-5 py-4 border-t border-white/10">
           <div className="text-[10px] uppercase tracking-wider text-white/40 font-semibold mb-2">
-            Demo Controls
+            {app.demoControls}
           </div>
           {isEmpty ? (
             <button
               onClick={onLoadDemo}
               className="text-xs text-white/70 hover:text-white underline underline-offset-2"
             >
-              Load demo data
+              {app.loadDemo}
             </button>
           ) : (
             <button
               onClick={onReset}
               className="text-xs text-white/70 hover:text-white underline underline-offset-2"
             >
-              Reset all data
+              {app.resetAll}
             </button>
           )}
         </div>
@@ -99,9 +110,17 @@ export default function Layout({
             <div>
               <div className="text-sm font-semibold leading-tight">Mubhuku AI</div>
               <div className="text-xs opacity-70 leading-tight">
-                Your AI Accounting Clerk
+                {app.tagline}
               </div>
             </div>
+            <button
+              onClick={onChangeLanguage}
+              className="ml-auto w-9 h-9 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/20"
+              aria-label={app.changeLanguage}
+              title={app.changeLanguage}
+            >
+              <Globe size={18} />
+            </button>
           </div>
         </header>
 

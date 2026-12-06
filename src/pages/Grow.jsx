@@ -12,6 +12,7 @@ import { getFinancialAdvice } from "../services/caimex.js";
 import { getDebtors } from "../lib/reports.js";
 import { useSpeech } from "../hooks/useSpeech.js";
 import { calculateLoan } from "../lib/loan.js";
+import { T } from "../lib/i18n.js";
 
 const LOAN_KEY = "mubhuku_loan_state_v2";
 
@@ -48,7 +49,8 @@ function Avatar({ name }) {
   );
 }
 
-export default function Grow({ ledger }) {
+export default function Grow({ ledger, lang }) {
+  const app = (T[lang] || T.en).app;
   const { transactions } = ledger;
   const { speak } = useSpeech();
 
@@ -103,10 +105,9 @@ export default function Grow({ ledger }) {
           <div className="w-14 h-14 rounded-2xl bg-mint-light text-mint-dark flex items-center justify-center mx-auto mb-3">
             <TrendingUp size={28} />
           </div>
-          <div className="text-lg font-semibold text-econet mb-2">Grow</div>
+          <div className="text-lg font-semibold text-econet mb-2">{app.grow}</div>
           <div className="text-sm text-gray-500">
-            Scan your first page or speak a sale on Home to see cashflow
-            insights, reminders, and growth advice here.
+            {app.growEmpty}
           </div>
         </div>
       </div>
@@ -122,13 +123,13 @@ export default function Grow({ ledger }) {
             <div className="w-7 h-7 rounded-lg bg-teal-light text-teal-dark flex items-center justify-center">
               <Sparkles size={16} />
             </div>
-            <div className="label">Cashflow Insights</div>
+            <div className="label">{app.cashflow}</div>
           </div>
           {advice.length > 0 && (
             <button
               onClick={() => speak(advice.join(". "))}
               className="p-1.5 text-econet rounded-lg hover:bg-econet/5"
-              aria-label="Replay advice"
+              aria-label={app.insight}
             >
               <Volume2 size={20} />
             </button>
@@ -136,7 +137,7 @@ export default function Grow({ ledger }) {
         </div>
         {loading && (
           <div className="card text-sm text-gray-500 py-4 shadow-card">
-            Getting advice…
+            {app.gettingAdvice}
           </div>
         )}
         <div className="grid gap-2 lg:grid-cols-3 lg:gap-3">
@@ -150,7 +151,7 @@ export default function Grow({ ledger }) {
               }}
             >
               <div className="text-xs font-bold text-teal-dark mb-1">
-                Insight {i + 1}
+                {app.insight} {i + 1}
               </div>
               {a}
             </div>
@@ -165,7 +166,7 @@ export default function Grow({ ledger }) {
             <div className="w-7 h-7 rounded-lg bg-ecocash-light text-ecocash flex items-center justify-center">
               <Send size={16} />
             </div>
-            <div className="label">EcoCash Reminders</div>
+            <div className="label">{app.reminders}</div>
           </div>
           <div className="space-y-2">
             {debtors.map((d) => (
@@ -179,7 +180,7 @@ export default function Grow({ ledger }) {
                     {d.party}
                   </div>
                   <div className="text-xs text-gray-500">
-                    owes ${d.amount.toFixed(2)}
+                    {app.owes} ${d.amount.toFixed(2)}
                   </div>
                 </div>
                 <button
@@ -193,11 +194,11 @@ export default function Grow({ ledger }) {
                 >
                   {reminded[d.party] ? (
                     <>
-                      <CheckCircle size={14} /> Sent
+                      <CheckCircle size={14} /> {app.sent}
                     </>
                   ) : (
                     <>
-                      <Send size={14} /> Remind
+                      <Send size={14} /> {app.remind}
                     </>
                   )}
                 </button>
@@ -205,7 +206,7 @@ export default function Grow({ ledger }) {
             ))}
           </div>
           <div className="text-xs text-gray-400 mt-1.5 px-1">
-            Sends an EcoCash payment request (mock)
+            {app.reminderNote}
           </div>
         </section>
       )}
@@ -216,7 +217,7 @@ export default function Grow({ ledger }) {
           <div className="w-7 h-7 rounded-lg bg-mint-light text-mint-dark flex items-center justify-center">
             <Wallet size={16} />
           </div>
-          <div className="label">Relief Loan Offer</div>
+          <div className="label">{app.reliefLoan}</div>
         </div>
 
         {loan.eligible && loanState === null && (
@@ -225,7 +226,7 @@ export default function Grow({ ledger }) {
             <div className="absolute -bottom-10 -left-4 w-40 h-40 rounded-full bg-white/[0.05]" />
             <div className="relative">
               <div className="text-[10px] font-bold tracking-wider text-white/70">
-                AVAILABLE NOW
+                {app.available}
               </div>
               <div className="text-3xl font-extrabold mt-1 tabular-nums">
                 ${loan.amount}.00
@@ -236,13 +237,13 @@ export default function Grow({ ledger }) {
                   onClick={() => handleLoanDecision("accepted", loan.amount)}
                   className="flex-1 bg-white text-ecocash py-3 rounded-xl font-bold text-sm active:scale-95 transition-transform"
                 >
-                  Accept
+                  {app.accept}
                 </button>
                 <button
                   onClick={() => handleLoanDecision("declined", loan.amount)}
                   className="flex-1 bg-white/15 text-white py-3 rounded-xl font-semibold text-sm active:scale-95 transition-transform"
                 >
-                  Decline
+                  {app.decline}
                 </button>
               </div>
             </div>
@@ -252,18 +253,17 @@ export default function Grow({ ledger }) {
         {loanState?.status === "accepted" && (
           <div className="card bg-mint-light border-mint text-mint-dark text-sm shadow-card">
             <div className="flex items-center gap-2 font-semibold">
-              <CheckCircle size={18} /> ${loanState.amount}.00 relief loan
-              accepted via EcoCash (mock).
+              <CheckCircle size={18} /> ${loanState.amount}.00 {app.loanAccepted}
             </div>
             <div className="text-xs mt-1 opacity-80">
-              Funds will appear in your wallet.
+              {app.fundsAppear}
             </div>
           </div>
         )}
 
         {loanState?.status === "declined" && (
           <div className="card text-sm text-gray-500 shadow-card">
-            Loan declined. We will check again next week.
+            {app.loanDeclined}
           </div>
         )}
       </section>
@@ -274,7 +274,7 @@ export default function Grow({ ledger }) {
           <div className="w-7 h-7 rounded-lg bg-coral-light text-coral flex items-center justify-center">
             <Zap size={16} />
           </div>
-          <div className="label">Grow Your Business</div>
+          <div className="label">{app.growBusiness}</div>
         </div>
         <div className="grid gap-2 lg:grid-cols-2 lg:gap-3">
           {GROWTH_ADVICE.map((a, i) => (
