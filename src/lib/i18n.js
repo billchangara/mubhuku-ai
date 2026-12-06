@@ -114,27 +114,38 @@ export const T = {
       whatsapp: "WhatsApp",
     },
     walkthrough: {
-      skip: "Skip",
+      skip: "Skip tour",
       next: "Next",
       back: "Back",
       getStarted: "Get started",
       changeLanguage: "Change language",
-      screens: [
+      step: "Step",
+      of: "of",
+      replay: "Replay tour",
+      steps: [
         {
-          title: "Snap your exercise book",
-          body: "Our AI reads handwriting, invoices, and EcoCash statements, then writes proper double-entry books for you. No typing. No accounting knowledge needed.",
+          title: "This is your cash balance",
+          body: "It updates every time you scan or speak a sale. Always know how much money you have.",
         },
         {
-          title: "Speak a sale",
-          body: "Say 'Sold 5 loaves for 5 dollars' in Shona or English. The app records the sale, updates your books, and speaks back cashflow advice.",
+          title: "Scan your exercise book",
+          body: "Tap here to photograph any page — handwritten, invoice, or EcoCash statement. We write real double-entry books for you.",
         },
         {
-          title: "See real books",
-          body: "Your Profit & Loss, Balance Sheet, Debtors, and Trial Balance — always balanced, always ready. Take them to a bank, a supplier, or a landlord.",
+          title: "Or just speak a sale",
+          body: "Tap here and speak in English, Shona, or Ndebele. We record the sale and speak back cashflow advice.",
+        },
+        {
+          title: "See your real books",
+          body: "This is where your Profit & Loss, Balance Sheet, Trial Balance, and General Ledger live. Always balanced.",
         },
         {
           title: "Grow your business",
-          body: "See your cashflow, send EcoCash reminders to debtors, and qualify for a relief loan when money is tight.",
+          body: "Here you get cashflow insights, EcoCash reminders for debtors, and relief loans when money is tight.",
+        },
+        {
+          title: "You're ready",
+          body: "You can replay this tour any time from Demo Controls. Let's begin.",
         },
       ],
     },
@@ -250,22 +261,33 @@ export const T = {
       back: "Dzokera",
       getStarted: "Tangidza",
       changeLanguage: "Shandura mutauro",
-      screens: [
+      step: "Danho",
+      of: "pa",
+      replay: "Dzokorora rwendo",
+      steps: [
         {
-          title: "Tora foto yebhuku rako",
-          body: "AI yedu inoverenga zvakanyorwa nemaoko, ma-invoice, uye ma-statement e-EcoCash, uye inonyorera iwe mabhuku akanaka e-double-entry. Hapana kunyora. Hapana ruzivo rwemabhuku rwunodiwa.",
+          title: "Iyi ndiyo mari yako iripo",
+          body: "Inoshanduka pese paunoisa mabhuku kana kutaura kutengesa. Gara uchiziva kuti une marii.",
         },
         {
-          title: "Taura kutengesa",
-          body: "Iti 'Ndatengesa 5 loaves for 5 dollars' neShona kana Chirungu. App inonyora kutengesa, inogadzirisa mabhuku ako, uye inotaura mazano ekushandisa mari.",
+          title: "Tora foto yebhuku rako",
+          body: "Dzvanya pano kutora foto yechero peji — rakanyorwa nemaoko, invoice, kana statement ye-EcoCash.",
+        },
+        {
+          title: "Kana kungotaura kutengesa",
+          body: "Dzvanya pano, taura neChirungu, chiShona, kana isiNdebele. Tichanyora kutengesa uye tichataura zano.",
         },
         {
           title: "Ona mabhuku chaiwo",
-          body: "Profit & Loss yako, Balance Sheet, vanokwereta, uye Trial Balance — inogara yakaenzana, inogara yakagadzirira. Enda nazvo kubhangi, kune anokupa zvinhu, kana kuna mwene wemba.",
+          body: "Apa ndipo pane Profit & Loss, Balance Sheet, Trial Balance, uye General Ledger yako.",
         },
         {
-          title: "Kudziridza bhizinesi rako",
-          body: "Ona kuyerera kwemari yako, tumira zviyeuchidzo zve-EcoCash kune vanokwereta, uye ukwanise kuwana chikwereti kana mari isina.",
+          title: "Kudziridza bhizinesi",
+          body: "Pano unowana mazano, zviyeuchidzo zve-EcoCash, uye zvikwereti kana mari isina.",
+        },
+        {
+          title: "Wagadzirira",
+          body: "Unogona kudzokorora rwendo urwu kubva kuDemo Controls. Ngatitangei.",
         },
       ],
     },

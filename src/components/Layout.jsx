@@ -1,4 +1,4 @@
-import { Home as HomeIcon, BookOpen, TrendingUp, Camera, Globe } from "lucide-react";
+import { Home as HomeIcon, BookOpen, TrendingUp, Camera } from "lucide-react";
 import { motion } from "motion/react";
 import { T } from "../lib/i18n.js";
 
@@ -9,10 +9,14 @@ export default function Layout({
   onLoadDemo,
   onReset,
   lang,
-  onChangeLanguage,
+  onCycleLang,
+  onReplayTour,
   children,
 }) {
   const app = (T[lang] || T.en).app;
+  const tourText = T[lang]?.walkthrough?.replay
+    ? T[lang].walkthrough
+    : T.en.walkthrough;
   const tabs = [
     { id: "home", label: app.home, Icon: HomeIcon },
     { id: "books", label: app.books, Icon: BookOpen },
@@ -32,14 +36,6 @@ export default function Layout({
             <div className="text-xs opacity-70 leading-tight">
               {app.tagline}
             </div>
-            <button
-              onClick={onChangeLanguage}
-              className="w-9 h-9 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/20"
-              aria-label={app.changeLanguage}
-              title={app.changeLanguage}
-            >
-              <Globe size={17} />
-            </button>
           </div>
         </div>
 
@@ -61,6 +57,7 @@ export default function Layout({
               <button
                 key={id}
                 onClick={() => setTab(id)}
+                data-tour={`nav-${id}`}
                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl mb-1 transition-colors ${
                   active
                     ? "bg-white/15 text-white"
@@ -77,25 +74,37 @@ export default function Layout({
         </nav>
 
         {/* Demo controls footer */}
-        <div className="px-5 py-4 border-t border-white/10">
-          <div className="text-[10px] uppercase tracking-wider text-white/40 font-semibold mb-2">
+        <div className="px-5 py-4 border-t border-white/10 space-y-2">
+          <div className="text-[10px] uppercase tracking-wider text-white/40 font-semibold">
             {app.demoControls}
           </div>
           {isEmpty ? (
             <button
               onClick={onLoadDemo}
-              className="text-xs text-white/70 hover:text-white underline underline-offset-2"
+              className="block text-xs text-white/70 hover:text-white underline underline-offset-2"
             >
               {app.loadDemo}
             </button>
           ) : (
             <button
               onClick={onReset}
-              className="text-xs text-white/70 hover:text-white underline underline-offset-2"
+              className="block text-xs text-white/70 hover:text-white underline underline-offset-2"
             >
               {app.resetAll}
             </button>
           )}
+          <button
+            onClick={onReplayTour}
+            className="block text-xs text-white/70 hover:text-white underline underline-offset-2"
+          >
+            {tourText.replay}
+          </button>
+          <button
+            onClick={onCycleLang}
+            className="block text-xs text-white/70 hover:text-white underline underline-offset-2"
+          >
+            Language: {String(lang || "en").toUpperCase()}
+          </button>
         </div>
       </aside>
 
@@ -103,23 +112,23 @@ export default function Layout({
       <div className="lg:pl-64">
         {/* Mobile header (hidden on >=1024px) */}
         <header className="lg:hidden bg-econet text-white px-4 pt-6 pb-4 sticky top-0 z-10 shadow-sm">
-          <div className="max-w-md mx-auto flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center font-bold text-lg">
-              M
-            </div>
-            <div>
-              <div className="text-sm font-semibold leading-tight">Mubhuku AI</div>
-              <div className="text-xs opacity-70 leading-tight">
-                {app.tagline}
+          <div className="max-w-md mx-auto flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center font-bold text-lg">
+                M
+              </div>
+              <div>
+                <div className="text-sm font-semibold leading-tight">Mubhuku AI</div>
+                <div className="text-xs opacity-70 leading-tight">
+                  {app.tagline}
+                </div>
               </div>
             </div>
             <button
-              onClick={onChangeLanguage}
-              className="ml-auto w-9 h-9 rounded-full bg-white/15 flex items-center justify-center hover:bg-white/20"
-              aria-label={app.changeLanguage}
-              title={app.changeLanguage}
+              onClick={onCycleLang}
+              className="text-[10px] bg-white/15 px-2.5 py-1.5 rounded-full font-bold tracking-wider"
             >
-              <Globe size={18} />
+              {String(lang || "en").toUpperCase()}
             </button>
           </div>
         </header>
@@ -141,6 +150,7 @@ export default function Layout({
               <button
                 key={id}
                 onClick={() => setTab(id)}
+                data-tour={`nav-${id}`}
                 className={`flex-1 flex flex-col items-center gap-1 py-3 transition-colors ${
                   active ? "text-econet" : "text-gray-400"
                 }`}

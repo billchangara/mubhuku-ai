@@ -1,19 +1,18 @@
 import { useState, useEffect, useCallback } from "react";
 
-const LANG_KEY = "mubhuku_lang_v1";
-const WALK_KEY = "mubhuku_walkthrough_v1";
+const LANG_KEY = "mubhuku_lang_v2";
+const TOUR_KEY = "mubhuku_tour_done_v2";
 
 export function useLanguage() {
   const [lang, setLangState] = useState(null);
-  const [walkthroughDone, setWalkthroughDone] = useState(false);
+  const [tourDone, setTourDone] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setLangState(null);
-    setWalkthroughDone(false);
     try {
-      localStorage.removeItem(LANG_KEY);
-      localStorage.removeItem(WALK_KEY);
+      const stored = localStorage.getItem(LANG_KEY);
+      if (stored) setLangState(stored);
+      if (localStorage.getItem(TOUR_KEY) === "done") setTourDone(true);
     } catch {}
     setReady(true);
   }, []);
@@ -25,28 +24,34 @@ export function useLanguage() {
     } catch {}
   }, []);
 
-  const resetLanguage = useCallback(() => {
+  const changeLanguage = useCallback(() => {
     setLangState(null);
-    setWalkthroughDone(false);
     try {
       localStorage.removeItem(LANG_KEY);
-      localStorage.removeItem(WALK_KEY);
     } catch {}
   }, []);
 
-  const completeWalkthrough = useCallback(() => {
-    setWalkthroughDone(true);
+  const completeTour = useCallback(() => {
+    setTourDone(true);
     try {
-      localStorage.setItem(WALK_KEY, "done");
+      localStorage.setItem(TOUR_KEY, "done");
+    } catch {}
+  }, []);
+
+  const replayTour = useCallback(() => {
+    setTourDone(false);
+    try {
+      localStorage.removeItem(TOUR_KEY);
     } catch {}
   }, []);
 
   return {
     lang,
     setLang,
-    resetLanguage,
-    walkthroughDone,
-    completeWalkthrough,
+    changeLanguage,
+    tourDone,
+    completeTour,
+    replayTour,
     ready,
   };
 }

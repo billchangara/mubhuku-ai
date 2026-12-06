@@ -41,7 +41,7 @@ export default function Home({ ledger, setTab, lang }) {
 
   return (
     <div className="p-4 lg:p-0 space-y-4 lg:space-y-5">
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-econet via-econet to-econet-dark text-white p-6 shadow-card">
+      <div data-tour="wallet" className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-econet via-econet to-econet-dark text-white p-6 shadow-card">
         <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/[0.06]" />
         <div className="absolute -bottom-16 -left-8 w-48 h-48 rounded-full bg-white/[0.04]" />
         <div className="relative">
@@ -75,12 +75,14 @@ export default function Home({ ledger, setTab, lang }) {
             label={app.scanBook}
             tint="teal"
             onClick={handleScan}
+            dataTour="scan-btn"
           />
           <ServiceIcon
             Icon={Mic}
             label={app.speakSale}
             tint="sky"
             onClick={handleVoice}
+            dataTour="voice-btn"
           />
           <ServiceIcon
             Icon={BookOpen}
@@ -160,11 +162,12 @@ const TINT_MAP = {
   mint: "bg-mint-light text-mint-dark",
 };
 
-function ServiceIcon({ Icon, label, tint, onClick }) {
+function ServiceIcon({ Icon, label, tint, onClick, dataTour }) {
   return (
     <button
       onClick={onClick}
-      className="flex flex-col items-center gap-1.5 active:scale-95 transition-transform"
+      data-tour={dataTour}
+      className="flex flex-col items-center gap-1.5 rounded-2xl active:scale-95 transition-transform"
     >
       <div
         className={`w-14 h-14 lg:w-16 lg:h-16 rounded-2xl ${TINT_MAP[tint]} flex items-center justify-center shadow-card`}
